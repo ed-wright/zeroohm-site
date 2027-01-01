@@ -1,5 +1,5 @@
 # zeroohm.co.uk
 
-The website of ZeroOhm Ltd: one page of plain HTML and CSS in `public/`.
+The website of ZeroOhm Ltd: one page of plain HTML and CSS.
 
-Cloudflare Workers publishes `public/` at each push to `main`. There is no build step. The name in `wrangler.jsonc` has to match the Worker's name in Cloudflare.
+GitHub Pages publishes the `main` branch at each push. There is no build step. `CNAME` holds the domain.
