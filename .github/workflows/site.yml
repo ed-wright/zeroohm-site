@@ -51,25 +51,19 @@ jobs:
     environment:
       name: github-pages
     steps:
-      # As long as Pages is set to "Deploy from a branch", GitHub publishes by itself and doesn't wait for the checks.
-      - id: pages
-        run: echo "by=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" | tee -a "$GITHUB_OUTPUT"
+      # If Pages went back to "Deploy from a branch", GitHub would publish by itself and not wait for the checks.
+      - name: Only this workflow may publish
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" = workflow
         env:
           GH_TOKEN: ${{ github.token }}
-      - if: steps.pages.outputs.by == 'workflow'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - if: steps.pages.outputs.by == 'workflow'
-        run: rm -rf checks README.md .github .git
-      - if: steps.pages.outputs.by == 'workflow'
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - run: rm -rf checks README.md .github .git
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: .
-      - if: steps.pages.outputs.by == 'workflow'
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      - if: steps.pages.outputs.by != 'workflow'
-        run: echo "::warning::Published without waiting for the checks. Settings, Pages, Source has to be GitHub Actions."
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   live:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
