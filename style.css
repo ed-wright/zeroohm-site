@@ -44,6 +44,7 @@ nav a:hover { text-decoration: underline; }
 
 .company { padding: clamp(48px, 7vw, 100px) var(--side); }
 .company h2 { color: var(--blue); }
+.company .next { margin-top: 44px; }
 .company dl div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid #c9d6df; }
 .company dt { font-weight: 700; }
 
