@@ -4,9 +4,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { audit, checks } from './audit.mjs';
-import { compare, looser } from './ratchet.mjs';
+import { compare, dateIsStale, looser } from './ratchet.mjs';
 
-const site = { origin: 'https://example.com', company: ['Example Ltd'], policies: ['/privacy.html'] };
+const site = { origin: 'https://example.com', company: ['Example Ltd'], policies: ['/privacy.html'], oldPictures: ['e3b0c44298fc1c14'] };
 
 const sound = `<!doctype html>
 <html lang="en-GB">
@@ -68,10 +68,14 @@ try {
   writeFileSync(join(folder, 'sound.html'), sound);
   writeFileSync(join(folder, 'privacy.html'), sound.replace('<title>Sound', '<title>Privacy'));
   writeFileSync(join(folder, 'sound.css'), ':focus-visible { outline: 3px solid; }');
+  writeFileSync(join(folder, 'old.png'), '');
+  writeFileSync(join(folder, 'logo.svg'), '<svg/>');
+  writeFileSync(join(folder, 'made-from.json'), JSON.stringify({ gone: ['Dim words'], files: { 'logo.svg': 'another' } }));
   const { faults } = await audit(folder, site);
   const caught = new Set(faults.filter((f) => f.key.split(' ')[1] === '/').map((f) => f.key.split(' ')[0]));
   assert.deepEqual(Object.keys(checks).filter((c) => !caught.has(c)), [], 'These checks let a faulty page pass');
   assert.deepEqual(faults.filter((f) => f.key.split(' ')[1] !== '/'), [], 'A sound page is refused');
+  for (const what of ['old.png', 'logo.svg', 'Dim words']) assert(faults.some((f) => f.key === `brands / ${what}`), `${what} gets past the check of the brands`);
 } finally {
   rmSync(folder, { recursive: true });
 }
@@ -87,4 +91,13 @@ assert.equal(count({ checks: ['a'] }), 1);
 assert.equal(count({ axeRules: 9 }), 1);
 assert.equal(looser(level, level, site, site).length, 0);
 assert.equal(looser(level, { ...level, known: ['x', 'y'] }, site, { ...site, company: [], httpOnly: ['y.com'] }).length, 3);
+const dated = (words, day) => `<main><p>Last changed on ${day}.</p><p>${words}</p></main>`;
+const noon = new Date('2027-01-02T12:00:00Z');
+assert.equal(dateIsStale(dated('Old', '1 January 2027'), dated('New', '1 January 2027'), noon), true);
+assert.equal(dateIsStale(dated('Old', '1 January 2027'), dated('New', '2 January 2027'), noon), false);
+assert.equal(dateIsStale(dated('Old', '2 January 2027'), dated('New', '2 January 2027'), noon), false);
+assert.equal(dateIsStale(dated('Old', '1 January 2027'), dated('Old', '1 January 2027'), noon), false);
+assert.equal(dateIsStale(dated('Old', '1 January 2027'), dated('New', '31 December 2026'), noon), true, 'an older date is no new date');
+assert.equal(dateIsStale(dated('Old', '1 January 2027'), dated('New', 'a fine day'), noon), true);
+assert.equal(dateIsStale(dated('Old', '1 January 2027'), '<main><p>Old</p></main>', noon), true, 'a date may not vanish');
 console.log(`All ${Object.keys(checks).length} checks catch their fault, a sound page passes, and the ratchet holds.`);

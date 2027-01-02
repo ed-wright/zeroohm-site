@@ -18,7 +18,8 @@
     "policies",
     "private",
     "content-policy",
-    "errors"
+    "errors",
+    "brands"
   ],
   "axeRules": 100,
   "pages": [

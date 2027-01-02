@@ -1,4 +1,5 @@
 // Opens every page of a site in a browser and lists its faults. The same file serves every site; what differs is in site.json.
+import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -31,6 +32,7 @@ export const checks = {
   private: 'No cookies, no storage, no request to anybody else, no form and no frame',
   'content-policy': 'A content security policy lets the page load only its own files',
   errors: 'The page loads without an error',
+  brands: 'Every logo is the one of the game, no old picture is back, and no page names a brand that is gone',
 };
 
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.txt': 'text/plain; charset=utf-8' };
@@ -47,6 +49,25 @@ export function findPages(root) {
   };
   walk(root);
   return pages.sort();
+}
+
+// The logos come from the game's repository with made-from.json, which says what each must be (unreal/Tools/brands.cjs there).
+// oldPictures in site.json has the first 16 letters of the hash of every picture that showed older ones.
+export function brandFaults(root, site) {
+  const faults = [];
+  const hashOf = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+  const files = readdirSync(root, { recursive: true }).map((f) => f.split(sep).join('/')).filter((f) => !/(^|\/)(\.|node_modules)|^checks\//.test(f) && statSync(join(root, f)).isFile());
+  for (const file of files) if (/\.(webp|png|jpe?g|svg)$/.test(file) && site.oldPictures?.includes(hashOf(join(root, file)).slice(0, 16))) faults.push(['/', file, 'an old picture is back']);
+  for (const list of files.filter((f) => f.endsWith('made-from.json'))) {
+    const said = JSON.parse(readFileSync(join(root, list), 'utf8'));
+    const folder = list.slice(0, -'made-from.json'.length);
+    for (const file of files) if (file.startsWith(folder) && file !== list && said.files[file.slice(folder.length)] !== hashOf(join(root, file))) faults.push(['/', file, "is not the game's logo"]);
+    for (const page of findPages(root)) {
+      const text = words(readFileSync(fileOf(root, page), 'utf8').replaceAll('&amp;', '&'));
+      for (const name of said.gone) if (text.includes(name)) faults.push([page, name, 'is not one of our brands any more']);
+    }
+  }
+  return faults;
 }
 
 function fileOf(root, path) {
@@ -191,6 +212,7 @@ export async function audit(folder, site, only) {
     rules: { 'no-redundant-role': 'off', 'no-inline-style': 'off', 'long-title': 'off', 'void-style': 'off', 'tel-non-breaking': 'off', 'require-sri': 'off' },
   });
   const css = new Set();
+  for (const [path, detail, note] of brandFaults(root, site)) faults.push({ key: `brands ${path} ${detail}`, note });
 
   try {
     const auditPage = async (path) => {

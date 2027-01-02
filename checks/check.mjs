@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { audit, checks, findPages } from './audit.mjs';
-import { compare, looser } from './ratchet.mjs';
+import { compare, dateIsStale, looser } from './ratchet.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
@@ -26,14 +26,12 @@ const onMain = (path) => {
 const before = { levels: onMain('checks/levels.json'), site: onMain('checks/site.json') };
 if (old && before.levels && before.site) problems.push(...looser(JSON.parse(before.levels), old, JSON.parse(before.site), site));
 
-// A page that says when it was last changed has to say so after each change.
+// A page that says when it was last changed has to say so after each change. A second change on the same day keeps the date.
 for (const page of findPages(root)) {
   const path = (page + (page.endsWith('/') ? 'index.html' : '')).slice(1);
   const was = onMain(path);
   const now = readFileSync(join(root, path), 'utf8');
-  const date = /Last changed on ([^.<]+)/;
-  const words = (html) => html.match(/<main[\s\S]*<\/main>/)?.[0].replace(date, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-  if (was && date.test(now) && words(was) !== words(now) && was.match(date)?.[1] === now.match(date)[1]) problems.push(`${page} has changed, but its date hasn't. Change "Last changed on".`);
+  if (was && dateIsStale(was, now)) problems.push(`${page} has changed, but its date isn't newer. Change "Last changed on".`);
 }
 
 const { faults, measured } = await audit(root, site);
