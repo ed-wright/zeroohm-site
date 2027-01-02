@@ -1,16 +1,19 @@
 :root { --blue: #0b68a8; --deep: #063a61; --yellow: #ffc61a; --ink: #10222f; --side: max(5vw, 20px, env(safe-area-inset-left, 0px)); --edge: max(var(--side), (100vw - 1240px) / 2); }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
-body { margin: 0; color-scheme: light; background: #fff; color: var(--ink); font: 17px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; overflow-x: clip; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color-scheme: light; background: #fff; color: var(--ink); font: 1.0625rem/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif; overflow-x: clip; -webkit-text-size-adjust: 100%; }
 img { display: block; max-width: 100%; height: auto; }
 h1, h2, p, dl, dd { margin: 0; }
 h1, h2 { line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
-h1 { font-size: clamp(40px, 6vw, 84px); }
-h2 { font-size: clamp(28px, 3vw, 40px); margin-bottom: 20px; }
+h1 { font-size: clamp(2.5rem, 6vw, 5.25rem); }
+h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin-bottom: 20px; }
 p { max-width: 60ch; text-wrap: pretty; }
 p + p { margin-top: 14px; }
 a { color: inherit; text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+.skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: absolute; z-index: 1; left: 16px; top: 12px; padding: 10px 16px; background: var(--ink); color: #fff; }
+:focus-visible { outline: 3px solid var(--ring, var(--yellow)); outline-offset: 4px; }
+header, .company, .skip { --ring: var(--blue); }
 .in { max-width: 1240px; margin: 0 auto; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 6vw, 96px); }
 .go { display: inline-flex; align-items: center; min-height: 52px; padding: 8px 24px; border-radius: 6px; background: var(--yellow); color: var(--ink); font-weight: 700; text-decoration: none; }
@@ -24,27 +27,27 @@ nav a:hover { text-decoration: underline; }
 
 .first { padding: clamp(56px, 9vw, 130px) var(--side); color: #fff; background: var(--blue) url(assets/mark-white.svg) no-repeat right -5vw center / 50vw auto; }
 .first h1 { max-width: 7em; }
-.first p { max-width: min(27em, 42vw); margin-top: 26px; font-size: 20px; }
+.first p { max-width: min(27em, 42vw); margin-top: 26px; font-size: 1.25rem; }
 
 .game { background: #141414; color: #fff; }
 .game picture img { width: 100%; max-height: 92vh; object-fit: cover; object-position: 50% 60%; }
 .game .in { padding: clamp(44px, 6vw, 88px) var(--side); max-width: calc(1240px + 2 * var(--side)); }
 .game h2 img { width: 330px; }
 .game dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-.game dt { font-size: clamp(52px, 6vw, 84px); font-weight: 700; line-height: 1; letter-spacing: -.03em; color: var(--yellow); }
+.game dt { font-size: clamp(3.25rem, 6vw, 5.25rem); font-weight: 700; line-height: 1; letter-spacing: -.03em; color: var(--yellow); }
 .game .go { margin-top: 10px; }
 .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .shots img { width: 100%; aspect-ratio: 2.17; object-fit: cover; }
 
 .contact { padding: clamp(48px, 7vw, 100px) var(--side); background: var(--blue); color: #fff; }
-.mail { font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; }
+.mail { font-size: clamp(1.25rem, 2.2vw, 1.75rem); font-weight: 700; }
 
 .company { padding: clamp(48px, 7vw, 100px) var(--side); }
 .company h2 { color: var(--blue); }
 .company dl div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid #c9d6df; }
 .company dt { font-weight: 700; }
 
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 28px var(--edge) 40px; background: var(--deep); color: #fff; font-size: 15px; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 28px var(--edge) 40px; background: var(--deep); color: #fff; font-size: 0.9375rem; }
 footer p { margin: 0; }
 
 @media (max-width: 760px) {

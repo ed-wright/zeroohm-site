@@ -1,0 +1,89 @@
+# Checks the site at each change, and once a week as it is on the internet. Only a site that has passed is published.
+name: site
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '20 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: checks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Test the tests
+        run: npm run -s prove
+      - name: Check every page
+        run: npm run -s check
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      # As long as Pages is set to "Deploy from a branch", GitHub publishes by itself and doesn't wait for the checks.
+      - id: pages
+        run: echo "by=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" | tee -a "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.pages.outputs.by == 'workflow'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.pages.outputs.by == 'workflow'
+        run: rm -rf checks README.md .github .git
+      - if: steps.pages.outputs.by == 'workflow'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: .
+      - if: steps.pages.outputs.by == 'workflow'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - if: steps.pages.outputs.by != 'workflow'
+        run: echo "::warning::Published without waiting for the checks. Settings, Pages, Source has to be GitHub Actions."
+
+  live:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: checks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run -s live

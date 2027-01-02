@@ -1,0 +1,28 @@
+{
+  "checks": [
+    "html",
+    "head",
+    "outline",
+    "axe",
+    "photo-contrast",
+    "reflow",
+    "text-size",
+    "text-spacing",
+    "keyboard",
+    "focus-contrast",
+    "motion",
+    "forced-colours",
+    "without-script",
+    "links",
+    "company",
+    "policies",
+    "private",
+    "content-policy",
+    "errors"
+  ],
+  "axeRules": 100,
+  "pages": [
+    "/"
+  ],
+  "known": []
+}
