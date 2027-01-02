@@ -2,6 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zero Ohm: the company behind Tin Snail</title>
 <meta name="description" content="ZeroOhm Ltd is a games company in Welwyn Garden City, England. It makes Tin Snail, a 2CV racing game for iPhone and Mac.">
@@ -21,12 +22,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to the content</a>
 <header>
 <a class="logo" href="./"><img src="assets/logo.png" width="1119" height="400" alt="Zero Ohm"></a>
 <nav aria-label="Main"><a href="#tin-snail">Tin Snail</a><a href="#contact">Contact</a><a href="#company">Company</a></nav>
 </header>
 
-<main>
+<main id="content">
 <section class="first">
 <div class="in">
 <h1>We make a racing game about the 2CV</h1>
@@ -89,7 +91,7 @@
 </dl>
 </div>
 <div>
-<h2>Privacy</h2>
+<h2 id="privacy">Privacy</h2>
 <p>This website sets no cookies and counts no visitors. GitHub hosts it and <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">logs visitors’ IP addresses for security</a>.</p>
 <p>If you write to us, we use your address and message only to answer you.</p>
 <p>The game has <a href="https://tin-snail.com/privacy/">its own privacy page</a>.</p>

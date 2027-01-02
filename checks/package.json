@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs",
+    "tighten": "node check.mjs --tighten",
+    "prove": "node prove.mjs",
+    "live": "node live.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "html-validate": "11.30.0",
+    "playwright": "1.63.0"
+  }
+}
